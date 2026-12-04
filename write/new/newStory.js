@@ -676,6 +676,10 @@
         submitButton.textContent = message;
     }
 
+    function updateSubmitButtonLabel() {
+        submitButton.textContent = generateTitlesInput.checked ? 'Generate Titles' : 'Submit Story';
+    }
+
     function revealPanel(panel) {
         panel.focus({ preventScroll: true });
         const bounds = panel.getBoundingClientRect();
@@ -1051,7 +1055,7 @@
             submitStatus.textContent = error.message || 'Story submission failed.';
             submitButton.disabled = Boolean(uncertainDelivery);
             submitButton.classList.remove('btn-disabled');
-            submitButton.textContent = 'Submit Story';
+            updateSubmitButtonLabel();
             storyCompose.hidden = false;
             form.hidden = false;
             submitControls.hidden = false;
@@ -1059,8 +1063,10 @@
         }
     }
 
+    generateTitlesInput.addEventListener('change', updateSubmitButtonLabel);
     form.addEventListener('submit', submitStory);
 
+    updateSubmitButtonLabel();
     updateCharacterCount();
     void loadSpecialThemes();
 })();
