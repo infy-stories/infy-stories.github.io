@@ -31,6 +31,15 @@ submissions already in progress retain their chosen palette. Invalid entries or
 an unavailable registry do not prevent using the regular themes. Serve the site
 over HTTP, such as VS Code Live Server, so the browser can fetch the JSON registry.
 
+### Mobile motion
+
+Buttons provide press feedback, and the story preview uses a sliding selection
+indicator and directional transitions when navigating slides. Rapid navigation
+updates immediately; typing does not animate the preview. Admin sections expand
+with motion in browsers that support it and otherwise use native disclosures.
+These effects respect the device's reduced-motion preference and do not alter
+the images submitted to Instagram.
+
 ## Admin access
 
 Set `ADMIN_KEY` as a Vercel environment secret for the API deployment, then redeploy.

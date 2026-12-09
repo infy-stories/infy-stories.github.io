@@ -411,25 +411,50 @@
 }
 
 .preview-tabs {
-  display: flex;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  width: min(100%, 200px);
   margin-bottom: 1rem;
 }
 
-.preview-tabs button {
-  min-height: 36px;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--glass-border);
+.preview-tabs::before {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  border: 1px solid var(--accent);
   border-radius: 4px;
-  background: var(--input-bg);
+  background: var(--accent-soft);
+  transform: translateX(100%);
+  transition: transform 180ms ease;
+  pointer-events: none;
+}
+
+.preview-tabs[data-preview="title"]::before {
+  transform: translateX(0);
+}
+
+.preview-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
 }
 
-.preview-tabs button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.preview-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-tabs::before {
+    transition: none;
+  }
 }
 
 .story-title-body {

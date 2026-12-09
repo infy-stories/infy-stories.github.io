@@ -438,7 +438,7 @@ header .left {
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.12s ease;
   text-decoration: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -465,8 +465,8 @@ header .left {
   filter: brightness(1.1);
 }
 
-.btn-primary:active {
-  transform: translateY(0);
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
   filter: brightness(0.95);
 }
 
@@ -486,8 +486,18 @@ header .left {
   box-shadow: 0 4px 20px rgba(242, 117, 59, 0.15);
 }
 
-.btn-secondary:active {
-  transform: translateY(0);
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .btn-disabled {

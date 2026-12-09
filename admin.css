@@ -55,6 +55,26 @@
   cursor: pointer;
 }
 .admin-disclosure[open] summary { margin-bottom: 0.5rem; }
+
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .admin-disclosure {
+    interpolate-size: allow-keywords;
+  }
+  .admin-disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 200ms ease, content-visibility 200ms allow-discrete;
+  }
+  .admin-disclosure[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .admin-disclosure::details-content {
+      transition: none;
+    }
+  }
+}
+
 .admin-section-refresh {
   margin-top: 0.65rem;
   border: 0;

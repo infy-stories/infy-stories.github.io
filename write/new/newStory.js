@@ -58,6 +58,7 @@
     let selectedTheme = themes[Math.floor(Math.random() * themes.length)];
     let slides = [];
     let activeSlide = 0;
+    let previewAnimation;
     let previewObserver;
     let adminTitleSlide;
     let adminTitleTheme = selectedTheme;
@@ -592,14 +593,24 @@
         previewStage.style.transform = `scale(${scale})`;
     }
 
-    function showSlide(index) {
+    function showSlide(index, direction = 0) {
         if (!slides.length) return;
+        previewAnimation?.cancel();
+        previewAnimation = null;
+        const previousSlide = activeSlide;
         activeSlide = Math.max(0, Math.min(index, slides.length - 1));
         previewStage.replaceChildren(slides[activeSlide]);
         document.getElementById('slidePosition').textContent = `${activeSlide + 1} / ${slides.length}`;
         document.getElementById('previousSlide').disabled = activeSlide === 0;
         document.getElementById('nextSlide').disabled = activeSlide === slides.length - 1;
         setPreviewScale();
+        if (direction && activeSlide !== previousSlide && previewStage.animate
+                && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            previewAnimation = previewStage.animate(
+                [{ translate: `${direction * 20}px 0`, opacity: 0.7 }, { translate: '0 0', opacity: 1 }],
+                { duration: 180, easing: 'ease-out' }
+            );
+        }
     }
 
     function updatePreview() {
@@ -626,8 +637,8 @@
     storyInput.addEventListener('input', updateCharacterCount);
     ageGenderInput.addEventListener('input', updatePreview);
     adminTimestampInput.addEventListener('input', updatePreview);
-    document.getElementById('previousSlide').addEventListener('click', () => showSlide(activeSlide - 1));
-    document.getElementById('nextSlide').addEventListener('click', () => showSlide(activeSlide + 1));
+    document.getElementById('previousSlide').addEventListener('click', () => showSlide(activeSlide - 1, -1));
+    document.getElementById('nextSlide').addEventListener('click', () => showSlide(activeSlide + 1, 1));
     if ('ResizeObserver' in window) {
         previewObserver = new ResizeObserver(setPreviewScale);
         previewObserver.observe(previewViewport);
@@ -819,6 +830,8 @@
 
     function showTitlePreview() {
         if (!submittedStory?.selectedTitle) return;
+        previewAnimation?.cancel();
+        previewAnimation = null;
         if (!submittedStory.titleSlide) {
             submittedStory.titleSlide = createTitleSlide(submittedStory, submittedStory.selectedTitle);
         }
@@ -826,6 +839,7 @@
         previewNavigation.hidden = true;
         previewTabs.hidden = false;
         setButtonPressed(previewTabs, document.getElementById('previewTitle'));
+        previewTabs.dataset.preview = 'title';
         setPreviewScale();
     }
 
@@ -885,6 +899,7 @@
     document.getElementById('previewStory').addEventListener('click', () => {
         previewNavigation.hidden = false;
         setButtonPressed(previewTabs, document.getElementById('previewStory'));
+        previewTabs.dataset.preview = 'story';
         showSlide(activeSlide);
     });
     document.getElementById('previewTitle').addEventListener('click', showTitlePreview);
