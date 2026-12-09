@@ -89,22 +89,32 @@
 }
 
 .palette-settings {
-  margin: 1rem 0 1.25rem;
-  padding: 0;
+  margin-top: 1rem;
   min-width: 0;
-  border: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--input-bg);
 }
 
 .palette-heading {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.55rem;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.palette-current {
+  float: right;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.palette-heading:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .admin-settings[hidden] {
@@ -132,6 +142,45 @@
   .theme-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+#themeOptions {
+  grid-template-columns: repeat(var(--palette-columns, 6), minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.5rem;
+}
+
+#themeOptions .theme-option {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#themeOptions .theme-option[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+#themeOptions .theme-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#themeOptions .special-theme-option {
+  grid-column: 1 / -1;
+}
+
+#themeOptions .theme-chip,
+#themeOptions .theme-chip.special-theme-chip {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+}
+
+#themeOptions .theme-chip.special-theme-chip {
+  border-color: var(--special-accent);
 }
 
 .theme-option {

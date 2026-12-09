@@ -86,16 +86,6 @@
             <span id="storyError" class="story-error" role="alert"></span>
           </div>
 
-          <fieldset class="palette-settings">
-            <legend class="palette-heading">
-              <span>Palette</span>
-              <button class="preview-arrow" id="randomPalette" type="button" aria-label="Random palette" title="Random palette">
-                <i class="fas fa-random" aria-hidden="true"></i>
-              </button>
-            </legend>
-            <div class="theme-options" id="themeOptions" role="group" aria-label="Palette"></div>
-          </fieldset>
-
           <div class="admin-settings" id="adminSettings" hidden>
             <label for="storyDateTime">Slide date / time <span>(IST)</span></label>
             <input id="storyDateTime" name="story_datetime" type="datetime-local" step="60">
@@ -107,9 +97,9 @@
       <section class="story-preview-panel" aria-label="Live story preview">
         <div class="preview-heading">
           <h3>Live preview</h3>
-                        <button class="preview-arrow" id="randomPaletteOne" type="button" aria-label="Random palette" title="Random palette">
-                <i class="fas fa-random" aria-hidden="true"></i>
-              </button>
+          <button class="preview-arrow" id="randomPaletteOne" type="button" aria-label="Random palette" title="Random palette">
+            <i class="fas fa-random" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="preview-tabs" id="previewTabs" role="group" aria-label="Preview view" hidden>
           <button id="previewTitle" type="button" aria-pressed="false">Title</button>
@@ -127,6 +117,10 @@
             <i class="fas fa-chevron-right" aria-hidden="true"></i>
           </button>
         </div>
+        <details class="palette-settings" id="paletteSettings">
+          <summary class="palette-heading">Choose palette <span id="currentPalette" class="palette-current"></span></summary>
+          <div class="theme-options" id="themeOptions" role="group" aria-label="Palette"></div>
+        </details>
       </section>
 
       <section class="title-suggestions" id="titleSuggestions" hidden aria-label="AI title suggestions" tabindex="-1">

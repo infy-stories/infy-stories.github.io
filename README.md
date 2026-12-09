@@ -11,6 +11,8 @@ The legacy JSON `/postConfession` submission and server-side story renderer are 
 [special_themes/themes.json](special_themes/themes.json) contains scheduled palettes
 for the new story editor and standalone admin title cards. Active themes appear
 as full-width featured options above the regular palettes.
+In the story editor, expand **Choose palette** below the preview to select a
+theme, or use the random button beside the preview heading.
 
 | Theme | From (IST) | Through (IST) | Artwork |
 | --- | --- | --- | --- |

@@ -54,6 +54,8 @@
     const skipTitleButton = document.getElementById('skipTitle');
     const previewTabs = document.getElementById('previewTabs');
     const previewNavigation = document.querySelector('.preview-navigation');
+    const paletteSettings = document.getElementById('paletteSettings');
+    const randomPalette = document.getElementById('randomPaletteOne');
     let submittedStory;
     let selectedTheme = themes[Math.floor(Math.random() * themes.length)];
     let slides = [];
@@ -83,10 +85,15 @@
 
     function buildThemeOptions(container = document.getElementById('themeOptions'), selected = selectedTheme, onSelect = theme => {
         selectedTheme = theme;
+        document.getElementById('currentPalette').textContent = theme.name;
         applySlideColors();
     }) {
         container.replaceChildren();
         const orderedThemes = [...themes.filter(theme => theme.special), ...themes.filter(theme => !theme.special)];
+        if (container.id === 'themeOptions') {
+            container.style.setProperty('--palette-columns', Math.ceil(orderedThemes.filter(theme => !theme.special).length / 2));
+            document.getElementById('currentPalette').textContent = selected.name;
+        }
         orderedThemes.forEach(theme => {
             const button = document.createElement('button');
             button.type = 'button';
@@ -101,7 +108,7 @@
             preview.className = 'theme-chip';
             preview.style.backgroundColor = theme.background;
             preview.style.color = theme.text;
-            preview.style.borderBottom = `4px solid ${theme.accent}`;
+            if (container.id !== 'themeOptions') preview.style.borderBottom = `4px solid ${theme.accent}`;
             preview.textContent = theme.emoji;
             preview.setAttribute('aria-hidden', 'true');
             if (theme.special) {
@@ -129,6 +136,12 @@
         const container = document.getElementById('themeOptions');
         const selected = [...container.querySelectorAll('button')].find(button => button.dataset.themeName === selectedTheme.name);
         setButtonPressed(container, selected);
+        document.getElementById('currentPalette').textContent = selectedTheme.name;
+    }
+
+    function setPaletteDisabled(disabled) {
+        randomPalette.disabled = disabled;
+        document.querySelectorAll('#themeOptions button').forEach(button => { button.disabled = disabled; });
     }
 
     async function loadSpecialThemes() {
@@ -450,13 +463,7 @@
     }
 
     buildThemeOptions();
-    document.getElementById('randomPalette').addEventListener('click', () => {
-        const alternatives = themes.filter(theme => theme !== selectedTheme);
-        selectedTheme = alternatives[Math.floor(Math.random() * alternatives.length)];
-        syncPaletteSelection();
-        applySlideColors();
-    });
-    document.getElementById('randomPaletteOne').addEventListener('click', () => {
+    randomPalette.addEventListener('click', () => {
         const alternatives = themes.filter(theme => theme !== selectedTheme);
         selectedTheme = alternatives[Math.floor(Math.random() * alternatives.length)];
         syncPaletteSelection();
@@ -956,6 +963,7 @@
         applySlideColors();
         const formControls = [...form.querySelectorAll('input, textarea, button'), generateTitlesInput];
         formControls.forEach(control => { control.disabled = true; });
+        setPaletteDisabled(true);
         slides[0].querySelector('.story-timestamp').textContent = snapshot.timestamp;
         try {
             if (snapshot.generateTitles && !snapshot.titleChosen) {
@@ -987,6 +995,7 @@
                 submitButton.removeAttribute('aria-busy');
                 form.hidden = true;
                 storyCompose.hidden = true;
+                paletteSettings.hidden = true;
                 submitControls.hidden = true;
                 syncTitleStatus(snapshot);
                 await titleRequest;
@@ -1041,6 +1050,7 @@
 
             form.hidden = true;
             storyCompose.hidden = true;
+            paletteSettings.hidden = true;
             submitControls.hidden = true;
             submissionSuccess.hidden = false;
             const submissionWarning = document.getElementById('submissionWarning');
@@ -1073,8 +1083,10 @@
             updateSubmitButtonLabel();
             storyCompose.hidden = false;
             form.hidden = false;
+            paletteSettings.hidden = false;
             submitControls.hidden = false;
             formControls.forEach(control => { control.disabled = false; });
+            setPaletteDisabled(false);
         }
     }
 
