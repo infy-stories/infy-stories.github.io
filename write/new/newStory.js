@@ -565,15 +565,16 @@
         measurementHost.appendChild(slide);
         result.push(slide);
 
-        const tokens = text.match(/\s+|\S+/gu) || [];
+        const tokens = text.match(/\s*\S+/gu) || [];
         tokens.forEach(token => {
+            if (!content.length) token = token.trimStart();
             const previousLength = content.length;
             content.appendData(token);
             if (body.scrollHeight > body.clientHeight + 1 && body.textContent.trim()) {
                 content.deleteData(previousLength, token.length);
                 slide = createSlide(result.length);
                 body = slide.querySelector('.story-body');
-                content = document.createTextNode(token);
+                content = document.createTextNode(token.trimStart());
                 body.appendChild(content);
                 measurementHost.appendChild(slide);
                 result.push(slide);

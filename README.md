@@ -6,6 +6,10 @@ lead to the editor; the old [story URL](writeConfession.html) and
 [rules URL](writeConfessionRules.html) redirect to the current rules page.
 The legacy JSON `/postConfession` submission and server-side story renderer are retired.
 
+Story slides preserve paragraph breaks within a page, but discard leading blank
+lines and spaces at page breaks so each page starts with text. This applies to
+both the live preview and uploaded JPEGs without changing the text in the editor.
+
 ### Special Story Themes
 
 [special_themes/themes.json](special_themes/themes.json) contains scheduled palettes
