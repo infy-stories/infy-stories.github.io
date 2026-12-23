@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ask a searchable anonymous query on Infy Stories.">
+  <title>Advanced Query | Infy Stories</title>
+  <link rel="icon" href="./res/logoBig-noBg.png" type="image/icon type">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./advancedQuery.css">
+  <script src="./script.js" defer></script>
+  <script src="./advancedQuery.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1 class="logo" onclick="location.href = 'index.html';">Infy Stories</h1>
+    <nav aria-label="Page navigation">
+      <a class="back-link" href="writeQuery.html">Simple query form</a>
+      <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+    </nav>
+  </header>
+
+  <main class="advanced-query">
+    <div class="query-intro">
+      <p class="eyebrow">ASK THE COMMUNITY</p>
+      <h2>Make your query easier to find.</h2>
+      <p>Add an optional category and short title. Your query will be posted to Telegram without your name.</p>
+    </div>
+    <div class="query-layout">
+      <form id="advancedQueryForm" class="query-card">
+        <h3>Your query</h3>
+        <p class="field-help">Only the description is required.</p>
+        <label for="queryCategory">Category <span>(optional)</span></label>
+        <select id="queryCategory">
+          <option value="">Choose a category (optional)</option>
+          <option value="ProjectsAndBench">Projects &amp; Bench</option>
+          <option value="PayAndBenefits">Pay &amp; Benefits</option>
+          <option value="CareerAndPerformance">Career &amp; Performance</option>
+          <option value="JoiningAndHiring">Joining &amp; Hiring</option>
+          <option value="ResignationAndExit">Resignation &amp; Exit</option>
+          <option value="LocationAndWorkMode">Location &amp; Work Mode</option>
+          <option value="LearningAndCertifications">Learning &amp; Certifications</option>
+          <option value="LeaveAndHealth">Leave &amp; Health</option>
+          <option value="ITAndTools">IT &amp; Tools</option>
+          <option value="Other">Other / Not sure</option>
+        </select>
+
+        <label for="queryTitle">Short title <span>(optional)</span></label>
+        <input id="queryTitle" type="text" maxlength="100" data-allow-unicode
+          placeholder="e.g. How can I change projects?">
+
+        <label for="queryDescription">Description *</label>
+        <textarea id="queryDescription" rows="7" maxlength="2000" required data-allow-unicode
+          placeholder="Share the context and what you would like to know."></textarea>
+        <p class="field-help">Avoid names, employee IDs, contact details, and other identifying information.</p>
+
+        <label for="queryLocation">Location <span>(optional)</span></label>
+        <select id="queryLocation">
+          <option value="">Not specified</option>
+          <optgroup label="India">
+            <option>Hyderabad</option>
+            <option data-city="Hyderabad" data-campus="Gachibowli (STP)">Hyderabad - Gachibowli (STP)</option>
+            <option data-city="Hyderabad" data-campus="Pocharam (SEZ)">Hyderabad - Pocharam (SEZ)</option>
+            <option>Bengaluru</option>
+            <option data-city="Bengaluru" data-campus="Electronic City - IIPM (STP)">Bengaluru - Electronic City - IIPM (STP)</option>
+            <option data-city="Bengaluru" data-campus="Electronic City - SEZ Unit I">Bengaluru - Electronic City - SEZ Unit I</option>
+            <option data-city="Bengaluru" data-campus="Thanisandra - Milestone (SEZ)">Bengaluru - Thanisandra - Milestone (SEZ)</option>
+            <option>Chennai</option>
+            <option data-city="Chennai" data-campus="Sholinganallur">Chennai - Sholinganallur</option>
+            <option data-city="Chennai" data-campus="Mahindra World City (SEZ)">Chennai - Mahindra World City (SEZ)</option>
+            <option>Pune</option>
+            <option data-city="Pune" data-campus="Hinjawadi Phase I">Pune - Hinjawadi Phase I</option>
+            <option data-city="Pune" data-campus="Hinjawadi Phase II (SEZ)">Pune - Hinjawadi Phase II (SEZ)</option>
+            <option data-city="Pune" data-campus="Hinjawadi Phase III - Ascendas (SEZ)">Pune - Hinjawadi Phase III - Ascendas (SEZ)</option>
+            <option>Mysuru</option>
+            <option>Bhubaneswar</option>
+            <option data-city="Bhubaneswar" data-campus="Info City (STPI)">Bhubaneswar - Info City (STPI)</option>
+            <option data-city="Bhubaneswar" data-campus="Info Valley (SEZ)">Bhubaneswar - Info Valley (SEZ)</option>
+            <option>Chandigarh</option>
+            <option>Gurugram</option>
+            <option>Hubballi</option>
+            <option>Indore</option>
+            <option>Jaipur</option>
+            <option>Kochi</option>
+            <option>Kolkata</option>
+            <option>Mangaluru</option>
+            <option data-city="Mangaluru" data-campus="Kottara">Mangaluru - Kottara</option>
+            <option data-city="Mangaluru" data-campus="Kamblapadav (SEZ)">Mangaluru - Kamblapadav (SEZ)</option>
+            <option>Mohali</option>
+            <option>Mumbai</option>
+            <option>Nagpur</option>
+            <option>New Delhi</option>
+            <option>Noida</option>
+            <option>Thiruvananthapuram</option>
+          </optgroup>
+          <optgroup label="Outside India">
+            <option>Brisbane, Australia</option>
+            <option>Melbourne, Australia</option>
+            <option>Perth, Australia</option>
+            <option>Sydney, Australia</option>
+            <option>Lodz, Poland</option>
+            <option>London, United Kingdom</option>
+            <option>Zurich, Switzerland</option>
+            <option>Austin, United States</option>
+            <option>Bellevue, United States</option>
+            <option>New York, United States</option>
+            <option>Raleigh, United States</option>
+            <option>San Francisco, United States</option>
+          </optgroup>
+          <option value="other">Other location</option>
+        </select>
+        <div id="otherLocationField" hidden>
+          <label for="otherLocation">City or campus <span>(optional)</span></label>
+          <input id="otherLocation" type="text" maxlength="80" data-allow-unicode
+            placeholder="e.g. Toronto, Canada or Hyderabad - campus">
+        </div>
+        <p class="field-help">Don't see your location? Choose Other location.</p>
+
+        <label for="queryContext">Your context <span>(optional)</span></label>
+        <select id="queryContext">
+          <option value="">Not specified</option>
+          <option>Candidate</option>
+          <option>New joiner</option>
+          <option>Current employee</option>
+          <option>Former employee</option>
+          <option>Other</option>
+        </select>
+        <p id="queryStatus" class="query-status" role="status" aria-live="polite"></p>
+        <button id="pq_button" type="submit" class="btn btn-primary">Post query</button>
+      </form>
+
+      <aside class="query-card preview-card" aria-labelledby="previewTitle">
+        <p class="eyebrow">TELEGRAM PREVIEW</p>
+        <h3 id="previewTitle">Here's how it will look</h3>
+        <pre id="queryPreview"></pre>
+        <p class="field-help">The category hashtag makes related queries easier to find. Optional details will be public too.</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

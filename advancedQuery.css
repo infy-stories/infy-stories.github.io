@@ -1,0 +1,147 @@
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-link {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.advanced-query {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 3rem auto 5rem;
+}
+
+.query-intro {
+  max-width: 650px;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.query-intro h2 {
+  margin: 0.5rem 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+.query-intro > p:last-child,
+.field-help {
+  color: var(--text-secondary);
+}
+
+.query-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.query-card {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  background: var(--glass-bg);
+  box-shadow: var(--shadow);
+}
+
+.query-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.35rem;
+}
+
+.query-card label {
+  display: block;
+  margin: 1.2rem 0 0.4rem;
+  font-weight: 600;
+}
+
+.query-card label span {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.query-card input,
+.query-card select,
+.query-card textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.query-card select option,
+.query-card select optgroup {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.query-card input[type="text"] {
+  max-width: none;
+}
+
+.query-card input:focus,
+.query-card select:focus,
+.query-card textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.query-card textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.field-help {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.query-status {
+  color: var(--red-accent);
+  margin: 1rem 0 0.5rem;
+}
+
+.query-status.success {
+  color: var(--green-accent);
+}
+
+.query-card button[type="submit"] {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.preview-card pre {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .query-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .advanced-query {
+    margin-top: 2rem;
+  }
+}

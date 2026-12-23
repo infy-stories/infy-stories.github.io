@@ -1,5 +1,19 @@
 ## Infosys Hyderabad Story Page
 
+The optional [advanced query form](advancedQuery.html), linked from the simple
+query form, posts through the existing `/postQuery` endpoint. It adds a stable
+category hashtag and optional location and campus hashtags above the title and description.
+Only the description is required; posts without a selected category use `#Query`.
+The location list is a maintained selection rather than a verified complete
+directory; users can enter another city, country, or campus. Campus choices appear
+alongside their city in the location dropdown. Campus options include
+selected sites from the [Infosys India office listing](https://tnpofficer.com/infosys-branches-in-india/),
+and [Infosys's Hyderabad campus announcement](https://www.infosys.com/newsroom/press-releases/documents/2008/second-campus-hyderabad.pdf).
+Location, campus, and context are
+published to Telegram when supplied. The entire formatted post is limited to
+2,000 characters, and both query forms share the browser cooldown.
+Run its focused tests with `node --test advancedQuery.test.js`.
+
 Stories are rendered in [the frontend editor](write/new/index.html) and uploaded
 as ordered JPEG batches to `/api/postConfession`. The [story rules](writeStoryRules.html)
 lead to the editor; the old [story URL](writeConfession.html) and

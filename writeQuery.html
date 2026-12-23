@@ -16,7 +16,7 @@
     const ref = document.referrer.toLowerCase();
     const isFromIndex = ref.includes('index') || ref.endsWith('/');
     const isFromRules = ref.includes('writestoryrules') || ref.includes('writeconfessionrules') || ref.includes('aboutus');
-    const isFromChoice = ref.includes('choosestoryexperience');
+    const isFromChoice = ref.includes('choosestoryexperience') || ref.includes('advancedquery');
     if (!ref || (!isFromIndex && !isFromRules && !isFromChoice)) {
       window.location.href = 'index.html';
     }
@@ -55,6 +55,7 @@
       <br>
 
       <button onclick="postQuery()" id="pq_button" class="btn btn-primary">Post Query ✍️</button>
+      <a href="advancedQuery.html" class="btn btn-secondary">Try the advanced query form</a>
     </div>
   </section>
 
