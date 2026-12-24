@@ -62,6 +62,41 @@
           <p class="admin-footnote">IP cooldown clearing applies to the current running API instance.</p>
         </section>
         <div class="admin-secondary">
+          <details class="admin-card admin-disclosure" id="tokenSection">
+            <summary>Instagram &amp; Facebook tokens</summary>
+            <p class="admin-card-description">Tokens are hidden until revealed. Never share them.</p>
+            <button type="button" class="admin-section-refresh" id="tokenStatusRefresh">Refresh token status</button>
+            <p class="admin-message" id="tokenStatusMessage" role="status" aria-live="polite"></p>
+            <section class="admin-token">
+              <h3>Instagram publishing</h3>
+              <label for="instagramCurrentToken">Current token</label>
+              <div class="admin-token-current">
+                <input id="instagramCurrentToken" type="text" readonly autocomplete="off" placeholder="Not configured">
+                <button type="button" id="instagramTokenReveal" disabled>Reveal</button>
+              </div>
+              <p class="admin-footnote" id="instagramTokenTimes">Status not loaded.</p>
+              <form id="instagramTokenForm">
+                <label for="instagramNewToken">New Instagram token</label>
+                <input id="instagramNewToken" type="password" autocomplete="off" maxlength="4096" required>
+                <button class="btn btn-secondary" type="submit" id="instagramTokenSave">Save Instagram token</button>
+              </form>
+              <button type="button" class="admin-section-refresh" id="instagramTokenRefresh">Refresh Instagram token now</button>
+            </section>
+            <section class="admin-token">
+              <h3>Facebook collaborations</h3>
+              <label for="facebookCurrentToken">Current token</label>
+              <div class="admin-token-current">
+                <input id="facebookCurrentToken" type="text" readonly autocomplete="off" placeholder="Not configured">
+                <button type="button" id="facebookTokenReveal" disabled>Reveal</button>
+              </div>
+              <p class="admin-footnote" id="facebookTokenTimes">Status not loaded.</p>
+              <form id="facebookTokenForm">
+                <label for="facebookNewToken">New Facebook user token</label>
+                <input id="facebookNewToken" type="password" autocomplete="off" maxlength="4096" required>
+                <button class="btn btn-secondary" type="submit" id="facebookTokenSave">Save Facebook token</button>
+              </form>
+            </section>
+          </details>
           <details class="admin-card admin-disclosure" id="instagramSection">
             <summary>Instagram sequence</summary>
             <p class="admin-card-description">Set the last allocated number. Existing jobs keep their numbers.</p>

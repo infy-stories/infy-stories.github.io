@@ -79,6 +79,14 @@ already assigned to posts. Cooldown dictionaries are not shared across serverles
 instances, so clearing them is best-effort rather than a global reset.
 The Instagram sequence can be typed or adjusted with the minus and plus buttons;
 changes are sent only after confirmation.
+The token section can install Instagram publishing and Facebook collaboration
+tokens, reveal stored tokens on demand, and request an Instagram refresh.
+Token values are credentials: reveal them only on a trusted device. They are
+cleared from the page when the section closes or admin access is locked.
+Known Instagram refresh and provider-expiry times are shown in India time;
+Facebook expiry and refresh times are unavailable unless the backend tracks them.
+Facebook's status is the last recorded status, not a live validity check.
+Run the focused token UI tests with `node --test admin.test.js`.
 The history and Instagram sections load only when opened; their refresh buttons
 request fresh data without reloading the other sections. Story and query histories
 default to the latest seven India-time dates. Set inclusive From/To dates and

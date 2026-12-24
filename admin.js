@@ -18,10 +18,35 @@
     const historyRows = document.getElementById('historyRows');
     const queryHistoryMessage = document.getElementById('queryHistoryMessage');
     const queryHistoryRows = document.getElementById('queryHistoryRows');
+    const tokenSection = document.getElementById('tokenSection');
+    const tokenStatusMessage = document.getElementById('tokenStatusMessage');
+    const tokenStatusRefresh = document.getElementById('tokenStatusRefresh');
+    const instagramTokenRefresh = document.getElementById('instagramTokenRefresh');
+    const tokenConfigs = [
+        {
+            kind: 'instagram', label: 'Instagram', path: '/admin/instagram/token',
+            current: document.getElementById('instagramCurrentToken'),
+            reveal: document.getElementById('instagramTokenReveal'),
+            input: document.getElementById('instagramNewToken'),
+            form: document.getElementById('instagramTokenForm'),
+            save: document.getElementById('instagramTokenSave'),
+            times: document.getElementById('instagramTokenTimes'), configured: false,
+        },
+        {
+            kind: 'facebook', label: 'Facebook', path: '/admin/instagram/collaboration/token',
+            current: document.getElementById('facebookCurrentToken'),
+            reveal: document.getElementById('facebookTokenReveal'),
+            input: document.getElementById('facebookNewToken'),
+            form: document.getElementById('facebookTokenForm'),
+            save: document.getElementById('facebookTokenSave'),
+            times: document.getElementById('facebookTokenTimes'), configured: false,
+        },
+    ];
     const sections = [
         document.getElementById('instagramSection'),
         document.getElementById('storyHistorySection'),
         document.getElementById('queryHistorySection'),
+        tokenSection,
     ];
     const histories = [
         {
@@ -38,6 +63,9 @@
     const maxNumber = 9007199254740990;
     let currentNumber = null;
     let sessionVersion = 0;
+    let tokenEpoch = 0;
+    let tokenLoadGeneration = 0;
+    let tokenLoading = false;
 
     function currentKey() {
         return sessionStorage.getItem('infy:adminKey') || '';
@@ -48,6 +76,11 @@
         panelView.hidden = !authenticated;
         if (!authenticated) {
             sessionVersion++;
+            tokenLoadGeneration++;
+            tokenLoading = false;
+            clearTokenViews(true);
+            tokenStatusMessage.textContent = '';
+            setTokenBusy(false);
             currentNumber = null;
             numberInput.value = '';
             numberInput.disabled = true;
@@ -73,12 +106,12 @@
         }
     }
 
-    async function request(path, options = {}) {
+    async function request(path, options = {}, timeoutMs = 15000) {
         const version = sessionVersion;
         const headers = new Headers(options.headers || {});
         headers.set('Authorization', `Bearer ${currentKey()}`);
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 15000);
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(`${window.host}${path}`, { ...options, headers, signal: controller.signal });
             const contentType = response.headers.get('content-type') || '';
@@ -276,6 +309,174 @@
         () => refreshHistory(histories[0]));
     const refreshQueryHistory = setupSection(sections[2], document.getElementById('queryHistoryRefresh'),
         () => refreshHistory(histories[1]));
+
+    function clearTokenViews(clearInputs = false) {
+        tokenEpoch++;
+        tokenConfigs.forEach(config => {
+            config.current.value = '';
+            config.reveal.textContent = 'Reveal';
+            config.reveal.disabled = true;
+            config.configured = false;
+            config.times.textContent = 'Status not loaded.';
+            if (clearInputs) config.input.value = '';
+        });
+    }
+
+    function setTokenBusy(busy) {
+        tokenStatusRefresh.disabled = busy;
+        tokenConfigs.forEach(config => {
+            config.save.disabled = busy;
+            config.input.disabled = busy;
+            config.reveal.disabled = busy || !config.configured;
+        });
+        instagramTokenRefresh.disabled = busy || !tokenConfigs[0].configured;
+    }
+
+    function tokenTime(value) {
+        if (typeof value !== 'number' || !Number.isFinite(value)) return 'Not available';
+        const date = new Date(value * 1000);
+        if (Number.isNaN(date.getTime())) return 'Not available';
+        return `${new Intl.DateTimeFormat('en-IN', {
+            dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+        }).format(date)} IST`;
+    }
+
+    async function refreshTokenStatus() {
+        clearTokenViews();
+        let epoch = tokenEpoch;
+        const version = sessionVersion;
+        setTokenBusy(true);
+        tokenStatusMessage.textContent = 'Loading token status...';
+        try {
+            const result = await request('/admin/instagram/tokens', { cache: 'no-store' });
+            if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return false;
+            tokenConfigs.forEach(config => {
+                const info = result[config.kind];
+                if (!info || typeof info.configured !== 'boolean') throw new Error('Invalid token status response.');
+                config.configured = info.configured;
+                config.current.value = info.configured ? '••••••••' : '';
+                const status = config.kind === 'facebook'
+                    ? `Last known status: ${info.status || 'unknown'}\n` : '';
+                config.times.textContent = `${status}Last refreshed: ${tokenTime(info.refreshedAt)}\n`
+                    + `Provider expiry: ${tokenTime(info.expiresAt)}`
+                    + (config.kind === 'instagram' ? `\nNext automatic refresh: ${tokenTime(info.nextRefreshAt)}` : '');
+            });
+            tokenStatusMessage.textContent = '';
+            return true;
+        } catch (error) {
+            if (version !== sessionVersion || epoch !== tokenEpoch) return false;
+            clearTokenViews();
+            epoch = tokenEpoch;
+            tokenStatusMessage.textContent = error.message || 'Could not load token status.';
+            return false;
+        } finally {
+            if (version === sessionVersion && epoch === tokenEpoch && tokenSection.open) setTokenBusy(false);
+        }
+    }
+
+    async function loadTokenSection() {
+        if (tokenLoading) return;
+        const generation = ++tokenLoadGeneration;
+        tokenLoading = true;
+        try {
+            const loaded = await refreshTokenStatus();
+            if (generation === tokenLoadGeneration) tokenSection.dataset.loaded = loaded ? '1' : '';
+        } finally {
+            if (generation === tokenLoadGeneration) tokenLoading = false;
+        }
+    }
+
+    tokenStatusRefresh.addEventListener('click', () => void loadTokenSection());
+    tokenSection.addEventListener('toggle', () => {
+        if (tokenSection.open) {
+            if (currentKey() && !tokenSection.dataset.loaded) void loadTokenSection();
+        } else {
+            tokenLoadGeneration++;
+            tokenLoading = false;
+            clearTokenViews(true);
+            tokenStatusMessage.textContent = '';
+            delete tokenSection.dataset.loaded;
+            setTokenBusy(false);
+        }
+    });
+
+    tokenConfigs.forEach(config => {
+        config.reveal.addEventListener('click', async () => {
+            if (config.reveal.textContent === 'Hide') {
+                config.current.value = '••••••••';
+                config.reveal.textContent = 'Reveal';
+                return;
+            }
+            const epoch = tokenEpoch;
+            const version = sessionVersion;
+            setTokenBusy(true);
+            try {
+                const result = await request(`/admin/instagram/tokens/${config.kind}/reveal`, {
+                    method: 'POST', cache: 'no-store',
+                });
+                if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return;
+                if (typeof result.access_token !== 'string' || !result.access_token) throw new Error('Invalid token response.');
+                config.current.value = result.access_token;
+                config.reveal.textContent = 'Hide';
+                tokenStatusMessage.textContent = '';
+            } catch (error) {
+                if (version === sessionVersion && epoch === tokenEpoch)
+                    tokenStatusMessage.textContent = error.message || 'Could not reveal token.';
+            } finally {
+                if (version === sessionVersion && epoch === tokenEpoch && tokenSection.open) setTokenBusy(false);
+            }
+        });
+        config.form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!config.form.reportValidity()) return;
+            const version = sessionVersion;
+            const epoch = tokenEpoch;
+            if (!(await showConfirmationModal(`Replace the ${config.label} token?`, {
+                title: 'Update token', confirmText: 'Save',
+            }))) return;
+            if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return;
+            setTokenBusy(true);
+            tokenStatusMessage.textContent = `Saving ${config.label} token...`;
+            try {
+                await request(config.path, {
+                    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ access_token: config.input.value }),
+                }, 30000);
+                if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return;
+                config.input.value = '';
+                if (await refreshTokenStatus()) tokenStatusMessage.textContent = `${config.label} token saved.`;
+            } catch (error) {
+                if (version === sessionVersion && epoch === tokenEpoch)
+                    tokenStatusMessage.textContent = `${error.message || 'Token update failed.'} Refresh status to check.`;
+            } finally {
+                if (version === sessionVersion && epoch === tokenEpoch && tokenSection.open) setTokenBusy(false);
+            }
+        });
+    });
+
+    instagramTokenRefresh.addEventListener('click', async () => {
+        const version = sessionVersion;
+        const epoch = tokenEpoch;
+        if (!(await showConfirmationModal('Refresh the Instagram token now? Meta may reject an early refresh.', {
+            title: 'Refresh Instagram token', confirmText: 'Refresh',
+        }))) return;
+        if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return;
+        setTokenBusy(true);
+        tokenStatusMessage.textContent = 'Refreshing Instagram token...';
+        try {
+            await request('/admin/instagram/token/refresh', {
+                method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ force: true }),
+            }, 30000);
+            if (version !== sessionVersion || epoch !== tokenEpoch || !tokenSection.open) return;
+            if (await refreshTokenStatus()) tokenStatusMessage.textContent = 'Instagram token refreshed.';
+        } catch (error) {
+            if (version === sessionVersion && epoch === tokenEpoch)
+                tokenStatusMessage.textContent = `${error.message || 'Refresh failed.'} Refresh status to check.`;
+        } finally {
+            if (version === sessionVersion && epoch === tokenEpoch && tokenSection.open) setTokenBusy(false);
+        }
+    });
 
     const todayIndia = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
     const fromIndia = new Date(Date.parse(`${todayIndia}T00:00:00Z`) - 6 * 24 * 60 * 60 * 1000)

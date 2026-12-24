@@ -118,6 +118,42 @@
 .admin-date-actions { grid-column: 1 / -1; display: flex; gap: 1rem; }
 .admin-date-actions .admin-section-refresh { margin: 0; white-space: nowrap; }
 
+.admin-token {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--glass-border);
+}
+.admin-token h3 { margin: 0; font-size: 0.95rem; }
+.admin-token label { color: var(--text-secondary); font-size: 0.85rem; }
+.admin-token form { display: grid; gap: 0.5rem; }
+.admin-token input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.65rem;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+.admin-token input:focus-visible { outline: 2px solid var(--accent); }
+.admin-token-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.admin-token-current button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.admin-token-current button:disabled { opacity: 0.45; cursor: not-allowed; }
+.admin-token .btn { justify-self: start; }
+.admin-token .admin-footnote { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-token > .admin-section-refresh { justify-self: start; }
+
 #instagramNumberForm {
   display: grid;
   gap: 0.55rem;
