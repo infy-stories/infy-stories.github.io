@@ -299,19 +299,83 @@
 }
 
 .submission-success {
-  grid-column: 1 / -1;
-  padding-top: 1rem;
+  display: flex;
+  width: min(620px, 100%);
+  min-height: 65vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 2rem 0;
   scroll-margin-top: 5rem;
+  text-align: center;
 }
 
-.submission-success h3 {
-  color: var(--green-accent);
-  font-size: 1.1rem;
+.submission-success-icon {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-.submission-success > p {
-  margin: 0.5rem 0 0.85rem;
+.submission-success-eyebrow {
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.submission-success h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.submission-success-message {
+  max-width: 480px;
+  margin-top: 1.25rem;
+  color: var(--text-primary);
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.submission-success-notice {
+  max-width: 440px;
+  margin-top: 1rem;
   color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.submission-success-warning {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: var(--text-primary);
+  background: var(--accent-soft);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.submission-success .story-home-controls {
+  width: min(320px, 100%);
+  margin-top: 2rem;
+}
+
+.submission-home-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: var(--text-secondary);
+  text-underline-offset: 4px;
 }
 
 .title-suggestions {
@@ -335,6 +399,21 @@
   margin: 0;
 }
 
+.custom-title-field {
+  min-width: 0;
+}
+
+.custom-title-field input {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.custom-title-count {
+  margin-top: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
 .title-suggestions .title-action-button,
 .story-home-controls .title-action-button {
   width: 100%;
@@ -353,8 +432,12 @@
 .title-suggestions .submit-status[hidden],
 .title-suggestions button[hidden],
 .title-suggestions form[hidden],
+.title-suggestions fieldset[hidden],
 #titleForm[hidden],
 .story-compose[hidden],
+.new-story-layout[hidden],
+.submission-success[hidden],
+.submission-success-warning[hidden],
 .new-story-heading[hidden],
 .story-home-controls[hidden],
 .preview-tabs[hidden],
@@ -533,6 +616,89 @@
   flex: 0 0 6px;
   margin-top: 24px;
   background: var(--slide-accent);
+}
+
+.story-custom-title-slide .story-title-text {
+  font-size: 32px;
+}
+
+.story-closing-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.story-closing-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+}
+
+.story-closing-icon {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+}
+
+.story-closing-eyebrow {
+  margin: 18px 0 12px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.story-closing-heading {
+  margin: 0;
+  color: inherit;
+  font-family: Georgia, serif;
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1.18;
+  white-space: pre-line;
+}
+
+.story-closing-divider {
+  width: 28px;
+  height: 2px;
+  margin: 16px 0;
+  background: var(--slide-accent);
+}
+
+.story-closing-description {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.story-closing-action {
+  margin: 22px 0 0;
+  padding: 10px 20px;
+  border: 1px solid currentColor;
+  border-radius: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.story-closing-link {
+  margin: 9px 0 0;
+  font-size: 9px;
+}
+
+.story-closing-footer {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid currentColor;
+  font-size: 8px;
+  letter-spacing: 1px;
 }
 
 .preview-heading,

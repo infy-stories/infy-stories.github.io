@@ -123,8 +123,8 @@
         </details>
       </section>
 
-      <section class="title-suggestions" id="titleSuggestions" hidden aria-label="AI title suggestions" tabindex="-1">
-        <h3>Suggested titles</h3>
+      <section class="title-suggestions" id="titleSuggestions" hidden aria-label="Story title options" tabindex="-1">
+        <h3>Choose your title</h3>
         <p id="titleGenerationStatus" class="submit-status" role="status"></p>
         <button id="retryTitles" type="button" class="preview-arrow title-retry" aria-label="Retry title generation" title="Retry title generation" hidden>
           <i class="fas fa-redo" aria-hidden="true"></i>
@@ -134,18 +134,18 @@
             <legend>Choose a title</legend>
             <div id="titleOptions"></div>
           </fieldset>
+          <div class="custom-title-field">
+            <label for="customTitle">Or write your own title</label>
+            <input id="customTitle" type="text" maxlength="40" pattern="[A-Za-z ]*" autocomplete="off" placeholder="Give your story a title" aria-describedby="customTitleRules customTitleCount">
+            <p id="customTitleRules" class="custom-title-count">English letters and spaces only. Maximum 40 characters.</p>
+            <p id="customTitleCount" class="custom-title-count" aria-live="polite">0 / 40 characters</p>
+          </div>
           <button id="submitTitle" type="submit" class="btn btn-primary title-action-button" disabled>
             <i class="fas fa-paper-plane" aria-hidden="true"></i>
             <span>Submit story with title</span>
           </button>
         </form>
         <button id="skipTitle" type="button" class="btn btn-secondary title-action-button">Submit without title</button>
-      </section>
-
-      <section class="submission-success" id="submissionSuccess" hidden aria-live="polite" tabindex="-1">
-        <h3>Story submitted successfully.</h3>
-        <p>Your story has been received.</p>
-        <p id="submissionWarning" hidden></p>
       </section>
 
       <div class="story-submit-controls">
@@ -157,13 +157,24 @@
         <p class="submit-status" id="submitStatus" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="story-home-controls" id="storyHomeControls" hidden>
-        <button type="button" class="btn btn-secondary title-action-button" onclick="location.href='../../index.html';">
-          <i class="fas fa-home" aria-hidden="true"></i>
-          <span>Home</span>
-        </button>
-      </div>
     </div>
+
+    <section class="submission-success" id="submissionSuccess" hidden aria-labelledby="submissionSuccessHeading" aria-live="polite" tabindex="-1">
+      <div class="submission-success-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="48" height="48" fill="none">
+          <path d="m12 24 8 8 16-17" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="submission-success-eyebrow">STORY RECEIVED</p>
+      <h2 id="submissionSuccessHeading">Thanks for sharing<br>your story.</h2>
+      <p class="submission-success-message">Your words have found a place here. We hope sharing them made your day a little lighter.</p>
+      <p class="submission-success-notice">Selected stories may be featured on our Instagram page after review. Posting is subject to content and community rules.</p>
+      <p id="submissionWarning" class="submission-success-warning" hidden></p>
+      <div class="story-home-controls" id="storyHomeControls">
+        <a class="btn btn-primary title-action-button" href="https://www.instagram.com/infy_stories/" target="_blank" rel="noopener noreferrer">Visit our Instagram <span aria-hidden="true">&rarr;</span></a>
+        <a class="submission-home-link" href="../../index.html">Back to home</a>
+      </div>
+    </section>
   </main>
 
   <section class="new-story-shell admin-title-tool" id="adminTitleTool" hidden aria-labelledby="adminTitleHeading">

@@ -49,6 +49,9 @@
     const titleGenerationStatus = document.getElementById('titleGenerationStatus');
     const titleOptions = document.getElementById('titleOptions');
     const titleForm = document.getElementById('titleForm');
+    const customTitleInput = document.getElementById('customTitle');
+    const customTitleCount = document.getElementById('customTitleCount');
+    const MAX_TITLE_LENGTH = 40;
     const retryTitles = document.getElementById('retryTitles');
     const submitTitleButton = document.getElementById('submitTitle');
     const skipTitleButton = document.getElementById('skipTitle');
@@ -743,28 +746,39 @@
             return;
         }
         titleSuggestions.hidden = false;
-        const loading = snapshot.preparationPending || snapshot.titlesLoading;
+        const loading = Boolean(snapshot.preparationPending || snapshot.titlesLoading);
         titleGenerationStatus.textContent = snapshot.preparationPending
             ? 'Preparing title suggestions...'
             : snapshot.titlesLoading ? 'Generating title suggestions...' : snapshot.titleError || '';
         titleGenerationStatus.hidden = !titleGenerationStatus.textContent;
         retryTitles.hidden = !snapshot.intent || !snapshot.titleError || (snapshot.titleRetries || 0) >= MAX_TITLE_RETRIES;
         retryTitles.disabled = loading || !snapshot.intent;
-        titleForm.hidden = !snapshot.titles;
+        titleForm.hidden = false;
+        titleOptions.closest('fieldset').hidden = !snapshot.titles;
+        titleOptions.querySelectorAll('input').forEach(radio => {
+            radio.disabled = loading || Boolean(snapshot.uploadAttempted);
+        });
+        customTitleInput.disabled = loading || Boolean(snapshot.uploadAttempted);
         submitTitleButton.disabled = !snapshot.selectedTitle || loading;
         skipTitleButton.disabled = loading;
     }
 
-    function createTitleSlide(snapshot, title) {
+    function createThemedSlide(theme) {
         const slide = createSlide(0);
-        slide.classList.add('story-title-slide');
-        slide.style.backgroundColor = snapshot.theme.background;
-        slide.style.color = snapshot.theme.text;
-        slide.style.setProperty('--slide-accent', snapshot.theme.accent);
-        slide.style.setProperty('--slide-background', snapshot.theme.background);
-        slide.querySelector('.story-background').src = drawBackground(snapshot.theme);
+        slide.style.backgroundColor = theme.background;
+        slide.style.color = theme.text;
+        slide.style.setProperty('--slide-accent', theme.accent);
+        slide.style.setProperty('--slide-background', theme.background);
+        slide.querySelector('.story-background').src = drawBackground(theme);
         slide.querySelector('.story-footer').remove();
         slide.querySelector('.story-slide-number').remove();
+        return slide;
+    }
+
+    function createTitleSlide(snapshot, title) {
+        const slide = createThemedSlide(snapshot.theme);
+        slide.classList.add('story-title-slide');
+        if (snapshot.customTitle) slide.classList.add('story-custom-title-slide');
         const body = slide.querySelector('.story-body');
         body.className = 'story-title-body';
         const heading = document.createElement('h1');
@@ -773,6 +787,52 @@
         const accent = document.createElement('div');
         accent.className = 'story-title-accent';
         body.append(heading, accent);
+        return slide;
+    }
+
+    function createClosingSlide(theme) {
+        const slide = createThemedSlide(theme);
+        slide.classList.add('story-closing-slide');
+        const body = slide.querySelector('.story-body');
+        body.className = 'story-closing-body';
+
+        const content = document.createElement('div');
+        content.className = 'story-closing-content';
+        const icon = document.createElement('img');
+        icon.className = 'story-closing-icon';
+        icon.alt = '';
+        icon.setAttribute('aria-hidden', 'true');
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+            <g fill="none" stroke="${theme.text}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M48 50C38 42 25 40 11 43v29c14-4 27-3 37 5 10-8 23-9 37-5V43c-3-1-6-1-9-1M48 50c6-4 11-6 17-7M48 50v27"/>
+                <path d="M17 49c9-2 17 0 24 4M17 56c9-2 17 0 24 4M55 58c3-2 6-3 9-4M55 65c7-4 15-5 24-3"/>
+                <path d="M57 58C56 43 65 25 83 14c-2 18-10 34-23 39zM53 68l28-50M65 36l5 1M69 29l5 1"/>
+            </g>
+        </svg>`;
+        icon.src = `data:image/svg+xml;base64,${btoa(iconSvg)}`;
+        const eyebrow = document.createElement('p');
+        eyebrow.className = 'story-closing-eyebrow';
+        eyebrow.textContent = 'EVERYONE HAS A STORY';
+        const heading = document.createElement('h1');
+        heading.className = 'story-closing-heading';
+        heading.textContent = 'Your story\nmatters, too.';
+        const divider = document.createElement('div');
+        divider.className = 'story-closing-divider';
+        const description = document.createElement('p');
+        description.className = 'story-closing-description';
+        description.textContent = "Whenever you're ready, we're here to listen.";
+        const callToAction = document.createElement('p');
+        callToAction.className = 'story-closing-action';
+        callToAction.textContent = 'SHARE YOUR STORY \u2192';
+        const link = document.createElement('p');
+        link.className = 'story-closing-link';
+        link.textContent = 'Link in bio (infy-stories.github.io)';
+        content.append(icon, eyebrow, heading, divider, description, callToAction, link);
+
+        const footer = document.createElement('p');
+        footer.className = 'story-closing-footer';
+        footer.textContent = 'A SPACE FOR YOUR WORDS';
+        body.append(content, footer);
         return slide;
     }
 
@@ -862,8 +922,12 @@
             radio.value = title;
             radio.id = `suggestedTitle${index}`;
             radio.addEventListener('change', () => {
+                customTitleInput.value = '';
+                customTitleCount.textContent = `0 / ${MAX_TITLE_LENGTH} characters`;
                 snapshot.selectedTitle = title;
+                snapshot.customTitle = false;
                 snapshot.titleSlide = null;
+                if (!snapshot.uploadAttempted) snapshot.uploadSlides = null;
                 showTitlePreview();
                 syncTitleStatus(snapshot);
             });
@@ -911,6 +975,30 @@
         showSlide(activeSlide);
     });
     document.getElementById('previewTitle').addEventListener('click', showTitlePreview);
+    customTitleInput.addEventListener('input', () => {
+        const snapshot = submittedStory;
+        if (!snapshot || snapshot.sending || snapshot.storySent || snapshot.uploadAttempted) return;
+        const entered = customTitleInput.value;
+        customTitleInput.value = entered.replace(/[^A-Za-z ]/g, '').slice(0, MAX_TITLE_LENGTH);
+        const title = customTitleInput.value.replace(/ +/g, ' ').trim();
+        customTitleCount.textContent = `${Array.from(customTitleInput.value).length} / ${MAX_TITLE_LENGTH} characters`;
+        if (/[^A-Za-z ]/.test(entered)) {
+            customTitleCount.textContent += ' Only English letters and spaces are allowed; other characters were removed.';
+        }
+        titleOptions.querySelectorAll('input').forEach(radio => { radio.checked = false; });
+        snapshot.selectedTitle = title;
+        snapshot.customTitle = Boolean(title);
+        snapshot.titleSlide = null;
+        snapshot.uploadSlides = null;
+        if (title) {
+            showTitlePreview();
+        } else {
+            previewTabs.hidden = true;
+            previewNavigation.hidden = false;
+            showSlide(activeSlide);
+        }
+        syncTitleStatus(snapshot);
+    });
     retryTitles.addEventListener('click', () => {
         if (!submittedStory || submittedStory.titlesLoading || (submittedStory.titleRetries || 0) >= MAX_TITLE_RETRIES) return;
         submittedStory.titleRetries = (submittedStory.titleRetries || 0) + 1;
@@ -919,7 +1007,14 @@
     titleForm.addEventListener('submit', async event => {
         event.preventDefault();
         const snapshot = submittedStory;
-        if (!snapshot?.selectedTitle || snapshot.sending || snapshot.storySent || snapshot.titlesLoading) return;
+        if (snapshot?.customTitle && (!/^[A-Za-z ]+$/.test(snapshot.selectedTitle)
+                || snapshot.selectedTitle.length > MAX_TITLE_LENGTH)) {
+            customTitleCount.textContent = 'Use only English letters and spaces, up to 40 characters.';
+            customTitleInput.focus();
+            return;
+        }
+        if (!snapshot?.selectedTitle || Array.from(snapshot.selectedTitle).length > (snapshot.customTitle ? MAX_TITLE_LENGTH : 45)
+                || snapshot.sending || snapshot.storySent || snapshot.preparationPending || snapshot.titlesLoading) return;
         snapshot.titleChosen = true;
         submitButton.disabled = false;
         await submitStory(event);
@@ -928,7 +1023,11 @@
         const snapshot = submittedStory;
         if (!snapshot || snapshot.sending || snapshot.storySent || snapshot.titlesLoading) return;
         snapshot.selectedTitle = '';
+        snapshot.customTitle = false;
+        customTitleInput.value = '';
+        customTitleCount.textContent = `0 / ${MAX_TITLE_LENGTH} characters`;
         snapshot.titleSlide = null;
+        if (!snapshot.uploadAttempted) snapshot.uploadSlides = null;
         snapshot.titleChosen = true;
         previewTabs.hidden = true;
         previewNavigation.hidden = false;
@@ -956,6 +1055,9 @@
         const ageGender = ageGenderInput.value.trim();
         if (!submittedStory || submittedStory.story !== story || submittedStory.ageGender !== ageGender) {
             submittedStory = { story, ageGender, theme: selectedTheme, timestamp: getFormattedTimestamp() };
+            customTitleInput.value = '';
+            customTitleCount.textContent = `0 / ${MAX_TITLE_LENGTH} characters`;
+            titleOptions.replaceChildren();
         }
         const snapshot = submittedStory;
         snapshot.generateTitles = generateTitlesInput.checked;
@@ -1010,8 +1112,8 @@
             submitControls.hidden = false;
             if (!snapshot.uploadSlides) {
                 snapshot.uploadSlides = snapshot.selectedTitle
-                    ? [snapshot.titleSlide || createTitleSlide(snapshot, snapshot.selectedTitle), ...slides]
-                    : [...slides];
+                    ? [snapshot.titleSlide || createTitleSlide(snapshot, snapshot.selectedTitle), ...slides, createClosingSlide(snapshot.theme)]
+                    : [...slides, createClosingSlide(snapshot.theme)];
             }
             const uploadSlides = snapshot.uploadSlides;
             const batchCount = createUploadBatches(uploadSlides.length);
@@ -1030,8 +1132,10 @@
                 for (let index = start; index < end; index++) {
                     setSubmittingMessage(`Rendering image ${index + 1} of ${uploadSlides.length}...`);
                     const image = await renderJpeg(uploadSlides[index]);
-                    const filename = snapshot.selectedTitle && index === 0
-                        ? 'title-slide.jpg' : `slide-${index + 1 - (snapshot.selectedTitle ? 1 : 0)}.jpg`;
+                    const filename = index === uploadSlides.length - 1
+                        ? 'closing-slide.jpg'
+                        : snapshot.selectedTitle && index === 0
+                            ? 'title-slide.jpg' : `slide-${index + 1 - (snapshot.selectedTitle ? 1 : 0)}.jpg`;
                     data.append('images', image, filename);
                 }
 
@@ -1053,6 +1157,9 @@
             storyCompose.hidden = true;
             paletteSettings.hidden = true;
             submitControls.hidden = true;
+            document.querySelector('.new-story-heading').hidden = true;
+            document.querySelector('.new-story-layout').hidden = true;
+            document.getElementById('adminTitleTool').hidden = true;
             submissionSuccess.hidden = false;
             const submissionWarning = document.getElementById('submissionWarning');
             submissionWarning.textContent = snapshot.warning || '';
@@ -1064,9 +1171,6 @@
             document.getElementById('storyHomeControls').hidden = false;
             submitStatus.textContent = '';
             revealPanel(submissionSuccess);
-            if (typeof showToast === 'function') {
-                showToast('Posting to Instagram is subject to content and community rules.', 'success');
-            }
         } catch (error) {
             if (error.reason === 'daily_submission_limit_reached') {
                 window.location.href = '../../FormStatus.html';

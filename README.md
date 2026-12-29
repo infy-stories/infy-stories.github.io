@@ -23,6 +23,19 @@ The legacy JSON `/postConfession` submission and server-side story renderer are 
 Story slides preserve paragraph breaks within a page, but discard leading blank
 lines and spaces at page breaks so each page starts with text. This applies to
 both the live preview and uploaded JPEGs without changing the text in the editor.
+Each submission also includes a closing card after the story slides. It uses the
+chosen palette and artwork with a matching book-and-quill icon, is omitted from the editor preview, and is included
+in the ordered Telegram and Instagram images. It counts toward the 20-image
+Instagram limit, including any title cover; longer posts require manual handling.
+Run the focused submission tests with `node --test write/new/newStory.test.js`.
+After all image batches succeed, the editor is replaced by a dedicated thank-you
+screen with Instagram and home links. The review notice and any delivery warnings
+appear there instead of a toast; the submitted story preview is no longer shown.
+The title-selection panel also accepts a custom title of up to 40 characters
+(English letters and ordinary spaces only; no digits, punctuation, emojis, tabs, or line breaks),
+even if AI preparation or generation fails. Typing a custom title clears the
+suggestion selection and updates the cover preview; choosing a suggestion clears
+the custom field. Users can still submit without a title.
 
 ### Special Story Themes
 
@@ -42,7 +55,7 @@ theme, or use the random button beside the preview heading.
 Each entry defines a unique `name`, an `emoji`, hexadecimal `background`, `text`,
 and `accent` colors, plus inclusive ISO `from` and `to` timestamps with an explicit
 timezone. The `decoration` keys `diwali`, `christmas`, `new-year`, and `sankranthi`
-select artwork shared by story slides and title covers. Decorations stay near
+select artwork shared by story slides, title covers, and closing cards. Decorations stay near
 the edges to preserve text readability. Edit dates here for future campaigns.
 
 Availability follows the browser clock and refreshes at schedule boundaries and
