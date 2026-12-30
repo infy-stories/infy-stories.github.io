@@ -147,10 +147,11 @@ function showToast(message, type = 'success', targetEl = null) {
 }
 
 function postQuery() {
-    const isAdmin = document.getElementById("message").value.startsWith('$');
+    const query = document.getElementById("message").value;
+    const isAdmin = query.startsWith('$');
     if (!isAdmin && !checkSubmissionCooldown('query')) return;
-    if (document.getElementById("message").value == "") {
-        showToast("Please enter your query", "error", document.getElementById("message"));
+    if (!isAdmin && Array.from(query.trim()).length < 20) {
+        showToast("Please enter a query of at least 20 characters", "error", document.getElementById("message"));
     } else {
         pq_button.innerText = "Submitting...."
         pq_button.disabled = true;
@@ -160,7 +161,7 @@ function postQuery() {
         myHeaders.append("Access-Control-Allow-Origin", "*");
 
         var raw = JSON.stringify({
-            "message": message.value
+            "message": query
         });
 
         var requestOptions = {

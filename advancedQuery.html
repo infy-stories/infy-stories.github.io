@@ -50,9 +50,9 @@
           placeholder="e.g. How can I change projects?">
 
         <label for="queryDescription">Description *</label>
-        <textarea id="queryDescription" rows="7" maxlength="2000" required data-allow-unicode
+        <textarea id="queryDescription" rows="7" minlength="20" maxlength="2000" required data-allow-unicode
           placeholder="Share the context and what you would like to know."></textarea>
-        <p class="field-help">Avoid names, employee IDs, contact details, and other identifying information.</p>
+        <p class="field-help">Enter at least 20 characters. Avoid names, employee IDs, contact details, and other identifying information.</p>
 
         <label for="queryLocation">Location <span>(optional)</span></label>
         <select id="queryLocation">

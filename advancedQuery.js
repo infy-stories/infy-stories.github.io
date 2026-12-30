@@ -50,8 +50,8 @@ advancedForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!checkSubmissionCooldown('query')) return;
     statusMessage.textContent = '';
-    if (!description.value.trim()) {
-        statusMessage.textContent = 'Please enter a description.';
+    if (Array.from(description.value.trim()).length < 20) {
+        statusMessage.textContent = 'Please enter a description of at least 20 characters.';
         return;
     }
 
